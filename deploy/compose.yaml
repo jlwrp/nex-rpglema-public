@@ -1,0 +1,36 @@
+services:
+  backend:
+    image: eclipse-temurin:21-jre
+    restart: unless-stopped
+    env_file: .env
+    command:
+      - sh
+      - -c
+      - >-
+        java $${NEX_JAVA_OPTS} -jar /opt/nex/app.jar
+        --spring.profiles.active=deploy
+        --spring.config.additional-location=file:/opt/nex/config/
+    volumes:
+      - ./artifacts/nex-rpglema-server.jar:/opt/nex/app.jar:ro
+      - ./config/application-deploy.yaml:/opt/nex/config/application-deploy.yaml:ro
+      - rpglema-storage:/opt/nex/data/rpglema
+    expose:
+      - "48080"
+    networks: [app]
+
+  frontend:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:${NEX_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./artifacts/admin-ui:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [app]
+
+networks:
+  app: {}
+
+volumes:
+  rpglema-storage: {}

@@ -1,0 +1,6 @@
+     A          R CUSTREC
+     A            CUSTID        10A         TEXT('Customer id')
+     A            STATUS        10A         TEXT('Customer status')
+     A            CREDITLIM      9  2P      TEXT('Credit limit')
+     A            BALANCE        9  2P      TEXT('Current balance')
+     A          K CUSTID

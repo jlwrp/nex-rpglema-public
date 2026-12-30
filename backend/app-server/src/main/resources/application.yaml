@@ -1,0 +1,122 @@
+spring:
+  application:
+    name: nex-rpglema-server
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  main:
+    allow-circular-references: true
+  servlet:
+    multipart:
+      # ZIP archives are capped at 100 MiB by application storage validation.
+      # Directory uploads may contain many files and are capped at 1 GiB after
+      # multipart decoding, so the transport limit includes bounded overhead.
+      max-file-size: 100MB
+      max-request-size: 1100MB
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+server:
+  port: ${NEX_SERVER_PORT:48080}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+nex:
+  info:
+    version: 1.1.0
+    base-package: cn.fleet
+  rpglema:
+    storage:
+      root-path: ${NEX_RPGLEMA_STORAGE_ROOT:${user.dir}/data/rpglema}
+      max-archive-bytes: ${NEX_RPGLEMA_MAX_ARCHIVE_BYTES:104857600}
+      max-entry-bytes: ${NEX_RPGLEMA_MAX_ENTRY_BYTES:10485760}
+      max-total-bytes: ${NEX_RPGLEMA_MAX_TOTAL_BYTES:1073741824}
+      max-entries: ${NEX_RPGLEMA_MAX_ENTRIES:20000}
+      max-compression-ratio: ${NEX_RPGLEMA_MAX_COMPRESSION_RATIO:100}
+      max-path-length: ${NEX_RPGLEMA_MAX_PATH_LENGTH:1000}
+    analysis:
+      core-threads: ${NEX_RPGLEMA_ANALYSIS_CORE_THREADS:1}
+      max-threads: ${NEX_RPGLEMA_ANALYSIS_MAX_THREADS:2}
+      queue-capacity: ${NEX_RPGLEMA_ANALYSIS_QUEUE_CAPACITY:32}
+      max-facts-per-file: ${NEX_RPGLEMA_ANALYSIS_MAX_FACTS_PER_FILE:10000}
+      max-result-json-bytes: ${NEX_RPGLEMA_ANALYSIS_MAX_RESULT_JSON_BYTES:2097152}
+      max-model-rows-per-task: ${NEX_RPGLEMA_ANALYSIS_MAX_MODEL_ROWS_PER_TASK:100000}
+    report:
+      max-evidence-rows-per-section: ${NEX_RPGLEMA_REPORT_MAX_EVIDENCE_ROWS_PER_SECTION:100}
+      max-rendered-evidence-rows: ${NEX_RPGLEMA_REPORT_MAX_RENDERED_EVIDENCE_ROWS:1000}
+      max-markdown-bytes: ${NEX_RPGLEMA_REPORT_MAX_MARKDOWN_BYTES:2097152}
+      max-html-bytes: ${NEX_RPGLEMA_REPORT_MAX_HTML_BYTES:4194304}
+    ai:
+      enabled: ${NEX_RPGLEMA_AI_ENABLED:false}
+      provider: ${NEX_RPGLEMA_AI_PROVIDER:deepseek}
+      base-url: ${NEX_RPGLEMA_AI_BASE_URL:https://api.deepseek.com}
+      model: ${NEX_RPGLEMA_AI_MODEL:deepseek-v4-flash}
+      api-key: ${NEX_RPGLEMA_AI_API_KEY:}
+      timeout-seconds: ${NEX_RPGLEMA_AI_TIMEOUT_SECONDS:30}
+      max-input-chars: ${NEX_RPGLEMA_AI_MAX_INPUT_CHARS:12000}
+      max-output-chars: ${NEX_RPGLEMA_AI_MAX_OUTPUT_CHARS:16000}
+  web:
+    admin-ui:
+      url: ${NEX_ADMIN_UI_URL:http://localhost:8080}
+  captcha:
+    enable: true
+  security:
+    mock-enable: false
+  swagger:
+    title: Nex RPGLE-MA
+    description: Nex RPGLE-MA management API
+    author: Nex
+    version: ${nex.info.version}
+    url: ${nex.web.admin-ui.url}
+    email: noreply@example.invalid
+    license: MIT
+    license-url: https://opensource.org/license/mit
+  api-encrypt:
+    enable: false
+    algorithm: AES
+    request-key: nex-disabled
+    response-key: nex-disabled
+  tenant:
+    enable: true
+  sms-code:
+    expire-times: 10m
+    send-frequency: 1m
+    send-maximum-quantity-per-day: 10
+    begin-code: 1000
+    end-code: 9999
+  codegen:
+    base-package: ${nex.info.base-package}
+    db-schemas: ${spring.datasource.dynamic.datasource.master.name}
+    front-type: 20
+    vo-type: 10
+    delete-batch-enable: true
+    unit-test-enable: false
+    import-enable: false
+
+flowable:
+  database-schema-update: true
+  db-history-used: true
+  check-process-definitions: false
+  history-level: audit
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: health,info
+
+mybatis-plus:
+  type-aliases-package: cn.fleet.module.*.dal.dataobject,cn.fleet.app.rpglema.dal.dataobject

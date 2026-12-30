@@ -1,0 +1,5 @@
+     A          R AUDITREC
+     A            AUDCUST       10A         TEXT('Customer id')
+     A            AUDSTAT       10A         TEXT('Order status')
+     A            AUDTIME         Z         TEXT('Audit time')
+     A          K AUDCUST

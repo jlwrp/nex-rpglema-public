@@ -1,0 +1,8 @@
+initialized: true
+displayName: Nex RPGLE-MA
+applicationCode: rpglema
+repositoryName: nex-rpglema
+javaBasePackage: cn.fleet.app.rpglema
+databaseName: nex_rpglema
+permissionPrefix: "rpglema:"
+tablePrefix: "rpglema_"

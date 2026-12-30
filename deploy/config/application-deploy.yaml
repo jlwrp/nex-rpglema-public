@@ -1,0 +1,73 @@
+# Deployment-only overrides. Values are supplied by deploy/.env or a secret store.
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 1100MB
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          name: ${NEX_DB_NAME}
+          url: jdbc:mysql://${NEX_DB_HOST}:${NEX_DB_PORT}/${NEX_DB_NAME}?useSSL=true&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=false&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
+          username: ${NEX_DB_USERNAME}
+          password: ${NEX_DB_PASSWORD}
+  data:
+    redis:
+      host: ${NEX_REDIS_HOST}
+      port: ${NEX_REDIS_PORT}
+      database: ${NEX_REDIS_DATABASE}
+      password: ${NEX_REDIS_PASSWORD}
+
+server:
+  port: 48080
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# WxJava must use Spring Redis and HttpClient 5. The disabled identifiers avoid
+# initializing the unsupported HttpClient 4 default while making no external call.
+wx:
+  mp:
+    app-id: ${NEX_WX_MP_APP_ID:nex-disabled}
+    secret: ${NEX_WX_MP_SECRET:nex-disabled}
+    config-storage:
+      type: RedisTemplate
+      key-prefix: wx
+      http-client-type: HttpComponents
+  miniapp:
+    appid: ${NEX_WX_MINIAPP_APP_ID:nex-disabled}
+    secret: ${NEX_WX_MINIAPP_SECRET:nex-disabled}
+    config-storage:
+      type: RedisTemplate
+      key-prefix: wa
+      http-client-type: HttpComponents
+
+nex:
+  rpglema:
+    storage:
+      root-path: ${NEX_RPGLEMA_STORAGE_ROOT:/opt/nex/data/rpglema}
+    analysis:
+      core-threads: ${NEX_RPGLEMA_ANALYSIS_CORE_THREADS:1}
+      max-threads: ${NEX_RPGLEMA_ANALYSIS_MAX_THREADS:2}
+      queue-capacity: ${NEX_RPGLEMA_ANALYSIS_QUEUE_CAPACITY:32}
+      max-facts-per-file: ${NEX_RPGLEMA_ANALYSIS_MAX_FACTS_PER_FILE:10000}
+      max-result-json-bytes: ${NEX_RPGLEMA_ANALYSIS_MAX_RESULT_JSON_BYTES:2097152}
+      max-model-rows-per-task: ${NEX_RPGLEMA_ANALYSIS_MAX_MODEL_ROWS_PER_TASK:100000}
+    ai:
+      enabled: ${NEX_RPGLEMA_AI_ENABLED:false}
+      provider: ${NEX_RPGLEMA_AI_PROVIDER:deepseek}
+      base-url: ${NEX_RPGLEMA_AI_BASE_URL:https://api.deepseek.com}
+      model: ${NEX_RPGLEMA_AI_MODEL:deepseek-v4-flash}
+      api-key: ${NEX_RPGLEMA_AI_API_KEY:}
+      timeout-seconds: ${NEX_RPGLEMA_AI_TIMEOUT_SECONDS:30}
+      max-input-chars: ${NEX_RPGLEMA_AI_MAX_INPUT_CHARS:12000}
+      max-output-chars: ${NEX_RPGLEMA_AI_MAX_OUTPUT_CHARS:16000}
+  captcha:
+    enable: true
+  security:
+    mock-enable: false

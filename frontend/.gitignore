@@ -1,0 +1,11 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+/dist*
+pnpm-debug
+# 自动导入声明是全新检出执行 ts:check 的必要输入，需随源码同步。
+.idea
+.history
+output/
+.playwright-cli/

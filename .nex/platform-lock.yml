@@ -1,0 +1,8 @@
+platformVersion: 1.1.0
+platformGitTag: nex-platform-v1.1.0
+platformCommit: b2a5c78d7f5787ad1db59c156283ddcfd1737e66
+templateVersion: 1.0.0
+templateGitTag: nex-app-template-v1.0.0
+mavenRepository: github-packages
+mavenRepositoryUrl: https://maven.pkg.github.com/jlwrp/nex
+databaseManifest: database/platform/1.1.0/CHECKSUMS.sha256

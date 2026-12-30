@@ -1,0 +1,33 @@
+package cn.fleet.app.rpglema.dal.dataobject.ai;
+
+import cn.fleet.framework.tenant.core.db.TenantBaseDO;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.time.LocalDateTime;
+
+@TableName("rpglema_ai_generation_record")
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class RpglemaAiGenerationRecordDO extends TenantBaseDO {
+    @TableId private Long id;
+    private Long projectId;
+    private Long taskId;
+    private String targetType;
+    private Long targetId;
+    private String generationType;
+    private String modelProvider;
+    private String modelName;
+    private String promptSummary;
+    private String outputContent;
+    private String sourceRefs;
+    private String generationStatus;
+    private String errorMessage;
+    private String confirmStatus;
+    private Long retryOfId;
+    private Long confirmedBy;
+    private LocalDateTime confirmedTime;
+    private String manualRemark;
+}

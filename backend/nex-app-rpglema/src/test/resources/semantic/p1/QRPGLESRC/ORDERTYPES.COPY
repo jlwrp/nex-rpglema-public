@@ -1,0 +1,7 @@
+dcl-ds OrderInfo qualified template;
+  customerId char(10);
+  quantity packed(7:0);
+  unitPrice packed(9:2);
+  total packed(11:2);
+  status char(10);
+end-ds;

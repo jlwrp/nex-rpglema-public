@@ -1,0 +1,9 @@
+* text=auto
+
+# Platform database checksums are defined over the immutable CRLF assets.
+database/platform/1.0.0/*.sql text eol=crlf
+database/platform/1.1.0/*.sql text eol=crlf
+
+# Vendored Tinyflow bundles contain intentional whitespace-character tables.
+frontend/src/components/Tinyflow/ui/index.js -whitespace
+frontend/src/components/Tinyflow/ui/index.umd.js -whitespace

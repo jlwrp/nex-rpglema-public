@@ -1,0 +1,91 @@
+-- RM-04 P0 analysis task lifecycle and immutable lightweight parse snapshots.
+
+CREATE TABLE rpglema_analysis_task (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
+  project_id BIGINT NOT NULL COMMENT 'Project ID',
+  task_no VARCHAR(64) NOT NULL COMMENT 'Application-generated task number',
+  task_name VARCHAR(128) NOT NULL COMMENT 'Task display name',
+  task_status VARCHAR(32) NOT NULL COMMENT 'PENDING, RUNNING, SUCCESS, PARTIAL or FAILED',
+  progress INT NOT NULL DEFAULT 0 COMMENT 'Progress percentage',
+  current_stage VARCHAR(64) DEFAULT NULL COMMENT 'Current bounded execution stage',
+  upload_batch_id BIGINT DEFAULT NULL COMMENT 'Optional source upload batch snapshot',
+  start_time DATETIME DEFAULT NULL,
+  end_time DATETIME DEFAULT NULL,
+  duration_ms BIGINT DEFAULT NULL,
+  total_file_count INT NOT NULL DEFAULT 0,
+  success_file_count INT NOT NULL DEFAULT 0,
+  partial_file_count INT NOT NULL DEFAULT 0,
+  failed_file_count INT NOT NULL DEFAULT 0,
+  completeness_score DECIMAL(5,2) DEFAULT NULL,
+  error_message VARCHAR(512) DEFAULT NULL COMMENT 'Sanitized terminal error',
+  creator VARCHAR(64) DEFAULT '',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updater VARCHAR(64) DEFAULT '',
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted BIT(1) NOT NULL DEFAULT b'0',
+  tenant_id BIGINT NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_rpglema_analysis_task_no (tenant_id, task_no),
+  KEY idx_rpglema_analysis_project_status (tenant_id, project_id, task_status),
+  KEY idx_rpglema_analysis_project_batch (tenant_id, project_id, upload_batch_id),
+  CONSTRAINT chk_rpglema_analysis_status CHECK (
+    task_status IN ('PENDING', 'RUNNING', 'SUCCESS', 'PARTIAL', 'FAILED')
+  ),
+  CONSTRAINT chk_rpglema_analysis_progress CHECK (progress BETWEEN 0 AND 100),
+  CONSTRAINT chk_rpglema_analysis_counts CHECK (
+    total_file_count >= 0 AND success_file_count >= 0 AND partial_file_count >= 0 AND failed_file_count >= 0
+  ),
+  CONSTRAINT chk_rpglema_analysis_score CHECK (completeness_score IS NULL OR completeness_score BETWEEN 0 AND 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='RPGLE-MA analysis task';
+
+CREATE TABLE rpglema_analysis_task_log (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
+  project_id BIGINT NOT NULL COMMENT 'Project ID',
+  task_id BIGINT NOT NULL COMMENT 'Analysis task ID',
+  source_file_id BIGINT DEFAULT NULL COMMENT 'Optional source file ID',
+  log_level VARCHAR(16) NOT NULL COMMENT 'INFO, WARN or ERROR',
+  stage VARCHAR(32) NOT NULL COMMENT 'Stable execution stage',
+  message VARCHAR(512) NOT NULL COMMENT 'Sanitized user-visible message',
+  detail VARCHAR(512) DEFAULT NULL COMMENT 'Sanitized diagnostic code or type',
+  line_no INT DEFAULT NULL,
+  creator VARCHAR(64) DEFAULT '',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updater VARCHAR(64) DEFAULT '',
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted BIT(1) NOT NULL DEFAULT b'0',
+  tenant_id BIGINT NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_rpglema_analysis_log_task (tenant_id, project_id, task_id, id),
+  KEY idx_rpglema_analysis_log_source (tenant_id, task_id, source_file_id),
+  CONSTRAINT chk_rpglema_analysis_log_level CHECK (log_level IN ('INFO', 'WARN', 'ERROR')),
+  CONSTRAINT chk_rpglema_analysis_log_line CHECK (line_no IS NULL OR line_no > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='RPGLE-MA analysis task log';
+
+CREATE TABLE rpglema_source_parse_result (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
+  project_id BIGINT NOT NULL COMMENT 'Project ID',
+  task_id BIGINT NOT NULL COMMENT 'Analysis task ID',
+  source_file_id BIGINT NOT NULL COMMENT 'Source file ID',
+  upload_batch_id BIGINT NOT NULL COMMENT 'Source upload batch ID',
+  parser_version VARCHAR(32) NOT NULL COMMENT 'Parser compatibility version',
+  parse_status VARCHAR(32) NOT NULL COMMENT 'SUCCESS, PARTIAL, FAILED or UNSUPPORTED',
+  object_name VARCHAR(255) NOT NULL,
+  object_type VARCHAR(32) NOT NULL,
+  source_checksum CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  fact_count INT NOT NULL DEFAULT 0,
+  diagnostic_count INT NOT NULL DEFAULT 0,
+  result_json MEDIUMTEXT DEFAULT NULL COMMENT 'Immutable lightweight parser facts',
+  error_message VARCHAR(512) DEFAULT NULL COMMENT 'Sanitized diagnostic code',
+  creator VARCHAR(64) DEFAULT '',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updater VARCHAR(64) DEFAULT '',
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted BIT(1) NOT NULL DEFAULT b'0',
+  tenant_id BIGINT NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_rpglema_parse_task_source (tenant_id, task_id, source_file_id),
+  KEY idx_rpglema_parse_project_task (tenant_id, project_id, task_id),
+  KEY idx_rpglema_parse_source_version (tenant_id, source_file_id, parser_version, source_checksum),
+  CONSTRAINT chk_rpglema_parse_status CHECK (parse_status IN ('SUCCESS', 'PARTIAL', 'FAILED', 'UNSUPPORTED')),
+  CONSTRAINT chk_rpglema_parse_counts CHECK (fact_count >= 0 AND diagnostic_count >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='RPGLE-MA immutable source parse result';

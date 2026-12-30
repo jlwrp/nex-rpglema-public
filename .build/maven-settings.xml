@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <localRepository>${env.NEX_MAVEN_LOCAL_REPOSITORY}</localRepository>
+  <mirrors>
+    <!-- Override a machine-wide mirror with the same id without redirecting
+         the private GitHub Packages repository away from its authenticated URL. -->
+    <mirror>
+      <id>aliyunmaven</id>
+      <name>Aliyun mirror for public repositories</name>
+      <url>https://maven.aliyun.com/repository/public</url>
+      <!-- Keep Maven Central as an independent fallback when the regional
+           mirror is unavailable. The private GitHub Packages repository must
+           also retain its authenticated endpoint. -->
+      <mirrorOf>*,!github,!central</mirrorOf>
+    </mirror>
+  </mirrors>
+  <servers>
+    <server>
+      <id>github</id>
+      <username>${env.NEX_PACKAGES_USERNAME}</username>
+      <password>${env.NEX_PACKAGES_TOKEN}</password>
+    </server>
+  </servers>
+</settings>

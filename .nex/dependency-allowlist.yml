@@ -1,0 +1,28 @@
+platformVersion: 1.1.0
+mavenCoordinates:
+  - cn.fleet:nex-module-system
+  - cn.fleet:nex-module-infra
+  - cn.fleet:nex-module-bpm
+  - cn.fleet:nex-spring-boot-starter-web
+  - cn.fleet:nex-spring-boot-starter-security
+  - cn.fleet:nex-spring-boot-starter-mybatis
+  - cn.fleet:nex-spring-boot-starter-biz-tenant
+  - cn.fleet:nex-spring-boot-starter-biz-data-permission
+  - cn.fleet:nex-spring-boot-starter-test
+javaPackagePatterns:
+  - cn.fleet.module.system.api..
+  - cn.fleet.module.infra.api..
+  - cn.fleet.module.bpm.api..
+  - cn.fleet.framework.common..
+  - cn.fleet.framework.web..
+  - cn.fleet.framework.security..
+  - cn.fleet.framework.mybatis..
+  - cn.fleet.framework.tenant..
+  - cn.fleet.framework.datapermission..
+forbiddenPatterns:
+  - cn.fleet.module..dal..
+  - cn.fleet.module..service..
+  - cn.fleet.module..*Mapper
+  - cn.fleet.module..*DO
+  - cn.fleet.module..*ServiceImpl
+  - org.flowable.engine..

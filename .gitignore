@@ -1,0 +1,58 @@
+# Local secrets and overrides
+.env
+.env.local
+**/.env.local
+**/application-local.yaml
+**/settings.local.xml
+!frontend/.env
+
+# Backend build outputs
+**/target/
+backend/.m2/
+.m2/
+.flattened-pom.xml
+
+# Frontend dependencies and outputs
+frontend/node_modules/
+frontend/dist*/
+frontend/.pnpm-store/
+.pnpm-store/
+
+# Runtime and verification outputs
+deploy/artifacts/
+deploy/.runtime/
+.tmp/
+*.log
+__pycache__/
+*.py[cod]
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Private deployment inputs and credential exports
+.env.*.local
+**/application-local.yml
+**/application-local.properties
+*.p12
+*.pfx
+*.jks
+*.key
+*.pem
+*.kdbx
+*.sql.gz
+*.dump
+
+# Obtain platform assets separately. Keep installation data outside Git.
+/database/platform/
+/docs/evidence/
+/docs/acceptance/
+**/application-*.local.*
+**/.env.private
+*.bak
+*.sql.zip
+*.jar
+*.war
+*.dmp
